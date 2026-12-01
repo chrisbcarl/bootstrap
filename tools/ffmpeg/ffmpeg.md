@@ -58,6 +58,9 @@ Fade In, Fade Out (30 min audio) ffmpeg -i "static.mp3" -vn -filter_complex "afa
         - Ar: sample rate
         - Ac: audio channel count
         - b:a constant and bitrate
+    - ffmpeg -i input.mp4 -vn -c:a copy output.m4a
+        - lossless
+
 - Convert to MP4
     - keep sources same
         - ffmpeg -i input_filename.avi -c:v copy -c:a copy -y output_filename.mp4
