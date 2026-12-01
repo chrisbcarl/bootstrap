@@ -393,6 +393,7 @@ $$
 ## Geometry / Trigonometry
 - $\parallel, \not\parallel$ - parallel / not-parallel
 - $\perp, \bot, \not\perp, \top$ - perpendicular / not-perpendicular
+    - bot/top are characters, perp/notperp are "relations", so they have extra spacing
 - $\cong, \angle, \triangle$
 - $\sin(\theta), \arccos(\theta), \arctan(\theta), \cosh(\theta)$
 
