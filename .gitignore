@@ -14,6 +14,7 @@ ignoreme**
 *.blg
 *.out
 *.jar
+tools/doxygen/example-project/docs/doxygen/*
 
 
 # certificates, PKI, and configs

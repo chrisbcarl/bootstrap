@@ -12,6 +12,9 @@ iex $cmd 1> /temp/stdout.txt 2> /temp/stderr.txt
 # onefile, 1 file
 iex $cmd > /temp/out.txt *>&1
 
+# error and output one file
+iex $cmd 2>&1 > /temp/out.txt
+
 # TODO: can't figure out why its not hiding outpu correctly...
 New-Item -Path "/temp" -ItemType Directory  # error
 New-Item -Path "/temp" -ItemType Directory -ErrorAction SilentlyContinue
