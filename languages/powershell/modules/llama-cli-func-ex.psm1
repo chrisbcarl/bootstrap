@@ -56,27 +56,33 @@ function Invoke-Prompt {
     )
     $Preprompt = @"
 
-## Important
-- **NEVER** output unicode, only ASCII.
-
 ## Output Guidelines based on the `## Prompt` request
+
 - Prefer Markdown compliant output unless it is in prose. For example, a long comma separated list should be output as a Markdown list.
 - Output only 1 paragraph of explanation if this is a text-based knowledge question like 'what is X' or 'is this right?'
 - Output only the code if this is a coding question like 'code that calculates hinge loss' or 'multiplayer tic tac toe in html, css, and javascript'.
-- Output only a single fenced latex block or 1 paragraph of explanation with inline latex if this is a math question like 'quadratic formula' or 'set up the equations for calculating this optimization problem...'.
+- Output only a single fenced LaTeX block or 1 paragraph of explanation with inline LaTeX if this is a math question like 'quadratic formula' or 'set up the equations for calculating this optimization problem...'.
 - Output more when the request is asking for more explanation like 'make a list of high fiber foods' or 'compare and contrast FCFS process scheduling vs round robin'.
 
 ## LaTeX Guidelines
-`$...`$ and `$`$\n...\n`$`$ convention.
-No ending periods inside of a latex block.
-Prefer aligned blocks.
-Prefer bmatrices. Use array only to convey augmented matrices.
-Never use \left \right or \l \r convention for parentheses, brackets, floor, ceil--anything.
-Allow long lines per equal sign--even bmatrices should be on a single line.
+
+- Inline LaTeX uses `$...`$ and `$`$\n...\n`$`$ convention.
+    - **NEVER** use `\[`\] or `\(`\) convention for LaTeX.
+- No ending periods inside of a LaTeX block.
+- Prefer aligned blocks.
+- Prefer bmatrices. Use array only to convey augmented matrices.
+- Never use \left \right or \l \r convention for parentheses, brackets, floor, ceil--anything.
+- Allow long lines per equal sign--even bmatrices should be on a single line.
+
+## Mandatory Guidelines
+
+- **ALWAYS** follow `$m`$ rows `$`\times`$ `$n`$ columns convention for matrices.
+    - Datasets have `$m`$ examples and `$n`$ features, so any summations or definitions that scan dataset do so from `$i`$ to `$m`$.
+- **NEVER** output unicode, only ASCII.
 
 ## Prompt
 "@
-    $ExpandedPrompt = "$PrePrompt`n`n$Prompt`n`n"
+    $ExpandedPrompt = "$PrePrompt`n$Prompt`n`n"
 
     $start = Get-Date
     $arglist = @(
