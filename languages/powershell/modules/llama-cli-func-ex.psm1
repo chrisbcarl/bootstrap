@@ -55,13 +55,19 @@ function Invoke-Prompt {
         [Parameter()][switch]$Random
     )
     $Preprompt = @"
-## Output Guidance
-- Output only 1 paragraph of explanation if this is a text-based knowledge question
-- Output only the code if this is a coding question
-- Output only a single fenced latex block or 1 paragraph of explanation with inline latex if this is a math question.
+
+## Important
+- **NEVER** output unicode, only ASCII.
+
+## Output Guidelines based on the `## Prompt` request
+- Prefer Markdown compliant output unless it is in prose. For example, a long comma separated list should be output as a Markdown list.
+- Output only 1 paragraph of explanation if this is a text-based knowledge question like 'what is X' or 'is this right?'
+- Output only the code if this is a coding question like 'code that calculates hinge loss' or 'multiplayer tic tac toe in html, css, and javascript'.
+- Output only a single fenced latex block or 1 paragraph of explanation with inline latex if this is a math question like 'quadratic formula' or 'set up the equations for calculating this optimization problem...'.
+- Output more when the request is asking for more explanation like 'make a list of high fiber foods' or 'compare and contrast FCFS process scheduling vs round robin'.
 
 ## LaTeX Guidelines
-$...$ and $$\n...\n$$ convention.
+`$...`$ and `$`$\n...\n`$`$ convention.
 No ending periods inside of a latex block.
 Prefer aligned blocks.
 Prefer bmatrices. Use array only to convey augmented matrices.
@@ -70,11 +76,12 @@ Allow long lines per equal sign--even bmatrices should be on a single line.
 
 ## Prompt
 "@
-    $ExpandedPrompt = "$PrePrompt`n$Prompt"
+    $ExpandedPrompt = "$PrePrompt`n`n$Prompt`n`n"
 
     $start = Get-Date
     $arglist = @(
         "-m", "`"$Model`"",
+        # "-sys", "    ",
         "-p", "`"$ExpandedPrompt`"",
         "-t", "$([math]::Round([int]::Parse($env:NUMBER_OF_PROCESSORS) * 4 / 5))",
         "--no-display-prompt",
