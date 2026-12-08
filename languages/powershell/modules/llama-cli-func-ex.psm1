@@ -54,10 +54,28 @@ function Invoke-Prompt {
         [Parameter()][switch]$Thinking,
         [Parameter()][switch]$Random
     )
+    $Preprompt = @"
+## Output Guidance
+- Output only 1 paragraph of explanation if this is a text-based knowledge question
+- Output only the code if this is a coding question
+- Output only a single fenced latex block or 1 paragraph of explanation with inline latex if this is a math question.
+
+## LaTeX Guidelines
+$...$ and $$\n...\n$$ convention.
+No ending periods inside of a latex block.
+Prefer aligned blocks.
+Prefer bmatrices. Use array only to convey augmented matrices.
+Never use \left \right or \l \r convention for parentheses, brackets, floor, ceil--anything.
+Allow long lines per equal sign--even bmatrices should be on a single line.
+
+## Prompt
+"@
+    $ExpandedPrompt = "$PrePrompt`n$Prompt"
+
     $start = Get-Date
     $arglist = @(
         "-m", "`"$Model`"",
-        "-p", "`"$Prompt`"",
+        "-p", "`"$ExpandedPrompt`"",
         "-t", "$([math]::Round([int]::Parse($env:NUMBER_OF_PROCESSORS) * 4 / 5))",
         "--no-display-prompt",
         "--single-turn",
