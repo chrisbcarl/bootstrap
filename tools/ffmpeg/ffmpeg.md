@@ -74,6 +74,9 @@ Fade In, Fade Out (30 min audio) ffmpeg -i "static.mp3" -vn -filter_complex "afa
         - ffmpeg -y -i "input.mov" -vf scale=3840:-2,setsar=1:1,fps=30 -c:v h264_nvenc -c:a copy "output.mov"
         - # https://superuser.com/a/1667740 - QUALITY FLAGS
             - '-rc', 'constqp', '-qp', '24', '-preset', 'p7', '-tune', 'hq', '-rc-lookahead', '4',
+    - half resolution: `ffmpeg -i input.mp4 -vf "scale=iw/2:ih/2" -c:v libx264 -crf 23 -preset medium -c:a copy output.mp4`
+        - cannot copy vid codec
+
 - Resize Slow, not sure why
     - resize, but slow preset for high quality
         - ffmpeg -i input_filename.avi -vf scale=1280:720 -preset slow -crf 18 output_filename.mp4

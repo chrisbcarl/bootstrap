@@ -7,8 +7,9 @@ In the context of an ~~undergraduate operating systems course~~, evaluate the up
 5. Essays or long-form response should be formatted using ordered subheaders using 4 octothorps like the examples provided in `### Essay`.
 
 ## Important
-- Create 1 output file: a downloadable Markdown file containing the reformatted questions.
-    - the file should contain the same structure order as the rules with the same headings depth.
+- Create 2 output files:
+    1. a downloadable Markdown file containing the reformatted questions - the file should contain the same structure order as the rules with the same headings depth.
+    2. a downloadable Markdown file containing solutions to the reformatted questions.
 - Deduplicate the questions (if there are any) keeping questions that change numbers or order of the request intact.
 - Do not answer the questions--only extract and convert the original questions and reformat them as described in the rules and examples.
 

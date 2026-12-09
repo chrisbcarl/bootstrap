@@ -16,6 +16,9 @@ python "apps/github-issue-creator/github-issue-creator.py" `
     --repo "chrisbcarl/bootstrap" `
     --dry
 
+# Source Cmds
+gh issue list --json id,title,number --repo $(git remote get-url origin)
+
 # Setup
 
 ```powershell

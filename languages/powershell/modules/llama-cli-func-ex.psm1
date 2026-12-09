@@ -54,10 +54,44 @@ function Invoke-Prompt {
         [Parameter()][switch]$Thinking,
         [Parameter()][switch]$Random
     )
+    $Preprompt = @'
+
+## Output - Suggested Guidelines based on the `## Prompt` request
+
+- If the `## Prompt` request is a math question like 'quadratic formula' or 'set up the equations for calculating this optimization problem...', output only a LaTeX block or 1 paragraph of explanation with inline LaTeX according to `## **Mandatory** LaTeX Guidelines`.
+- Else If the `## Prompt` request is a coding question like 'code that calculates hinge loss' or 'multiplayer tic tac toe in html, css, and javascript', output only the code with no explanation.
+- Else If the `## Prompt` request is a text-based knowledge question like 'what is information theory' or 'is this understanding correct?', output only 1 paragraph of explanation.
+- Else If the `## Prompt` request is asking for more explanation like 'make a list of high fiber foods' or 'compare and contrast FCFS process scheduling vs round robin', output more content according to `## **Mandatory** General Guidelines`.
+
+## **Mandatory** LaTeX Guidelines
+
+- **ONLY** use `$...$` convention for inline and `$$\n...\n$$` convention for blocks.
+- **NEVER** use `\[\]` or `\(\)` convention for inline or blocks.
+- LaTeX block should not end with a period.
+- Prefer aligned blocks.
+- Prefer bmatrices. Use array only to convey augmented matrices.
+- Never use $\left\right$ or $\l\r$ convention for parentheses or brackets. Functions like $\lfloor, \lceil$ are permitted.
+- Allow long lines per equal sign--even bmatrices should be on a single line.
+- Avoid $\rm$ and opt for $\operatorname$ for functions and $\text$ for text.
+
+## **Mandatory** General Guidelines
+
+- Prefer Markdown compliant output unless it is in prose.
+    - For example, a long comma separated list should be output as a Markdown list.
+    - For example, if output can be provided best as a table, the output should be only a Markdown table.
+- **ALWAYS** follow $m$ rows $\times$ $n$ columns convention for matrices.
+    - Datasets have $m$ examples and $n$ features, so most summations are from $i$ to $m$.
+- **NEVER** output unicode, only ASCII.
+
+## Prompt
+'@
+    $ExpandedPrompt = "$PrePrompt`n$Prompt`n`n"
+
     $start = Get-Date
     $arglist = @(
         "-m", "`"$Model`"",
-        "-p", "`"$Prompt`"",
+        # "-sys", "    ",
+        "-p", "`"$ExpandedPrompt`"",
         "-t", "$([math]::Round([int]::Parse($env:NUMBER_OF_PROCESSORS) * 4 / 5))",
         "--no-display-prompt",
         "--single-turn",
