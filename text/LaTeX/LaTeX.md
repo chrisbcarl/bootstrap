@@ -84,7 +84,7 @@ a\hphantom{15}b \\
 $$
 
 
-## Text
+## Text, Characters
 - $``<quoted text here>"$ - quotation marks
 - $n ~ \mathrm{n} ~ \text{n} $ - ascii lower, all 3 styles separated by nbsp non breaking space
 - $\newpage$ - page break
@@ -93,7 +93,7 @@ $$
 - escape
     - $\backslash \$5.00 \# \% \& \~{a} \_ \^{b} \{ \} \$$ - escapes percent octothorp hashtag [via so](https://stackoverflow.com/a/5422751)
     - $\backslash$ backslash is not escapable, if you need it, you have to use the explicit `\backslash`
-
+- $\ast$ - asterisk
 
 ## Formatting / Alignment
 - aligned
