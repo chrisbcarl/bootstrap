@@ -4,16 +4,14 @@ Say you've got a folder with 100,000 files in it... wouldn't you like 100 folder
 
 [CmdletBinding()]
 param (
-    [Parameter()][string]$Src="",
-    [Parameter()][string]$Dst="",
+    [Parameter()][string]$Src="./",
+    [Parameter()][string]$Dst="./",
     [Parameter()][int]$BatchSize=1000
 )
 
 $cwd = Get-Location
 try {
     Set-Location $Src
-
-    if ([string]::IsNullOrEmpty($Dst)) {$Dst = $Src}
 
     $files = Get-ChildItem -Path $Src -File | Resolve-Path -Relative
     $file_count = $files.Count

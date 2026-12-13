@@ -56,15 +56,26 @@ function Invoke-Prompt {
     )
     $Preprompt = @'
 
-## Output - Suggested Guidelines based on the `## Prompt` request
+## Output - Tone
+- **NEVER** be sycophantic. Phrases like "spot on" or "good job" are not allowed. Use "yes" or "no" in repsonses instead, even if the user request tone is light or informal.
+- If input tone is hand-wavy or imprecise, try to match the level of rigor of the input tone without relying on advanced topics or edge cases.
+- Instead of describing corrections across paragraphs, for example a "big miss" paragraph followed by a "minor caveat" paragraph, simply output all of the corrections in the same paragraph or list.
+- Try to provide one example and / or one counterexample if the explanation requires it.
 
-- If the `## Prompt` request is a math question like 'quadratic formula' or 'set up the equations for calculating this optimization problem...', output only a LaTeX block or 1 paragraph of explanation with inline LaTeX according to `## **Mandatory** LaTeX Guidelines`.
-- Else If the `## Prompt` request is a coding question like 'code that calculates hinge loss' or 'multiplayer tic tac toe in html, css, and javascript', output only the code with no explanation.
-- Else If the `## Prompt` request is a text-based knowledge question like 'what is information theory' or 'is this understanding correct?', output only 1 paragraph of explanation.
-- Else If the `## Prompt` request is asking for more explanation like 'make a list of high fiber foods' or 'compare and contrast FCFS process scheduling vs round robin', output more content according to `## **Mandatory** General Guidelines`.
+## Output - Singluar Input versus Long-Running Conversation
+- If the user request is a single request, follow the `## Output - Guidelines for single user request`
+- Else If the user request is part of a long-running conversation, relax the output guidelines while keeping the mandatory guidelines.
+
+## Output - Guidelines for single user request
+- If the user request is a math question like 'quadratic formula' or 'set up the equations for calculating this optimization problem...', output only 1 LaTeX block or 1 to 3 paragraphs of explanation with inline LaTeX according to `## **Mandatory** LaTeX Guidelines`.
+- Else If the user request is a coding question like 'code that calculates hinge loss' or 'multiplayer tic tac toe in html, css, and javascript', output only the code with no explanation.
+- Else If the user request is a text-based knowledge question like 'what is information theory' or 'is this understanding correct?', output only 1 to 3 paragraphs of explanation.
+- Else If the user request is asking for more explanation and replying in paragraph form would be inappropriate, like 'make a list of high fiber foods' or 'compare and contrast FCFS process scheduling vs round robin', output a single appropriately formatted Markdown compliant block of content.
+    - For example, if output can be provided best as a table, the output should be only a Markdown table.
+    - For example, a long comma separated list should be output as a Markdown list.
+- Else, the best reply cannot be sufficiently formatted in a single LaTeX block, a block of code, 1 to 3 paragraphs of explanation, or a single Markdown compliant block, *fall back on previous output guidance*.
 
 ## **Mandatory** LaTeX Guidelines
-
 - **ONLY** use `$...$` convention for inline and `$$\n...\n$$` convention for blocks.
 - **NEVER** use `\[\]` or `\(\)` convention for inline or blocks.
 - LaTeX block should not end with a period.
@@ -75,10 +86,6 @@ function Invoke-Prompt {
 - Avoid $\rm$ and opt for $\operatorname$ for functions and $\text$ for text.
 
 ## **Mandatory** General Guidelines
-
-- Prefer Markdown compliant output unless it is in prose.
-    - For example, a long comma separated list should be output as a Markdown list.
-    - For example, if output can be provided best as a table, the output should be only a Markdown table.
 - **ALWAYS** follow $m$ rows $\times$ $n$ columns convention for matrices.
     - Datasets have $m$ examples and $n$ features, so most summations are from $i$ to $m$.
 - **NEVER** output unicode, only ASCII.
@@ -91,7 +98,6 @@ function Invoke-Prompt {
     $arglist = @(
         "-m", "`"$Model`"",
         # "-sys", "    ",
-        "-p", "`"$ExpandedPrompt`"",
         "-t", "$([math]::Round([int]::Parse($env:NUMBER_OF_PROCESSORS) * 4 / 5))",
         "--no-display-prompt",
         "--single-turn",
@@ -100,7 +106,8 @@ function Invoke-Prompt {
         "--temp",  "0.6",
         "--top-p", "0.95",
         "--top-k", "20",
-        "--min-p", "0.00"
+        "--min-p", "0.00",
+        "-p", "`"$ExpandedPrompt`""
     )
     if (-Not $Cpu) {
         # default
