@@ -8,6 +8,12 @@ git config --global pull.rebase false  # makes merge the default rather than reb
 git config --global core.autocrlf false  # set everything to LF rather than CRLF
 
 
+# from a different folder
+git -C ./src/project "<normal commands>"
+git -C ./src/project pull
+git -C ./src/project push
+
+
 # remove stale remote branches
 git fetch origin
 git remote prune origin
@@ -31,7 +37,11 @@ pip install git-filter-repo
 git filter-repo --invert-paths --path FORWARD_SLASH_PATH --force
 
 # archive
-git archive -o "$((Get-Item $(pwd)).Name).zip" <ref>  # <ref> could be a commit, hash, tag, branch, etc: HEAD, main, v1 all good options
+git archive -o "$((Get-Item $(pwd)).Name).zip" "<ref>"  # "<ref>" could be a commit, hash, tag, branch, etc: HEAD, main, v1 all good options
 git archive -o "$(basename $PWD).tar.gz" HEAD --format=tar.gz
 
 
+# checkout tags
+git fetch --all --tags
+git tag -l "v1*"
+git checkout -b v1.1.1 tags/v1.1.1

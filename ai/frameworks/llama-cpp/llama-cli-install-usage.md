@@ -33,10 +33,41 @@ cp llama.cpp/build/bin/llama-* llama.cpp
     - linux
         - https://ecorbari.medium.com/running-local-llms-on-ubuntu-with-nvidia-gpu-using-llama-cpp-2ec2e010c040
 
+
+### Install OpenVino
+- https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-archive-windows.html
+    - main
+        - https://storage.openvinotoolkit.org/repositories/openvino/packages?sort_by=NEW2OLD
+        - https://storage.openvinotoolkit.org/repositories/openvino/packages/2026.5.1/windows/
+    - backup
+        - https://www.intel.com/content/www/us/en/download/753640/intel-distribution-of-openvino-toolkit.html
+        - https://github.com/openvinotoolkit/openvino/releases
+- https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/OPENVINO.md
+```bash
+
+git clone https://github.com/microsoft/vcpkg.git
+call vcpkg\bootstrap-vcpkg.bat
+vcpkg\vcpkg.exe install curl:x64-windows  # optional: if you already have curl, good
+.\vcpkg\vcpkg install opencl
+
+# download/extract
+curl -L https://storage.openvinotoolkit.org/repositories/openvino/packages/2026.5.1/windows/openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64.zip --output openvino_2026.5.1.zip
+tar -xf openvino_2026.5.1.zip
+ren openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64 openvino_2026.5.1
+
+mkdir "C:\Intel\OpenVino-2026.5.1"
+move openvino_2026.5.1 "C:\Intel\OpenVino-2026.5.1"
+cd "C:\Intel\OpenVino-2026.5.1"
+
+python -m pip install -r .\python\requirements.txt  # optional
+```
+
+
 ### Windows
 - open powershell
 ```powershell
 winget source update --accept-package-agreements --accept-source-agreements
+winget install Ninja-build.Ninja  # may be optional
 
 # overall sourced from https://github.com/py-sandy/llama.cpp-windows-builder
 # install CUDA sdk 12.8.0 (13 is bricked in some ways)
@@ -47,46 +78,37 @@ mkdir build
 mkdir repos
 cd repos
 git clone https://github.com/microsoft/vcpkg.git
+:: get some windows build tools
+".\vcpkg\bootstrap-vcpkg.bat"
+.\vcpkg\vcpkg.exe install curl:x64-windows  # optional: if you already have curl, good
+.\vcpkg\vcpkg install opencl:x64-windows
+
+:: Optional: integrate vcpkg with Visual Studio and CMake
+.\vcpkg\vcpkg integrate install
+
 git clone https://github.com/ggml-org/llama.cpp.git
 ```
 - launch CMD
 ```batch
-:: get some windows build tools
-call vcpkg\bootstrap-vcpkg.bat
-vcpkg\vcpkg.exe install curl:x64-windows  # optional: if you already have curl, good
 
-:: download Visual Studio Community, find the installer
-"C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe" ^
-    -latest -products * ^
-    -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 ^
-    -property installationPath
-:: returns where the best vctools location is, use that location below
+:: CUDA specific quirks, ONLY CUDA
+ai\frameworks\llama-cpp\llama-cli-install-cuda.cmd
 
-"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
-"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
+:: OpenVino specific quirks, ONLY OpenVino
+ai\frameworks\llama-cpp\llama-cli-install-openvino.cmd
 
-:: figure out where vcpkg.cmake is
-where cmake
 
-:: NOTE: full command for Intel NPU + Nvidia CUDA, remove what you dont need
-cmake -S .\llama.cpp -B .\build ^
-    -G Ninja ^
-    -DGGML_OPENVINO=ON ^
-    -DCMAKE_BUILD_TYPE=Release ^
-    -DGGML_CUDA=ON ^
-    -DGGML_CUDA_GRAPHS=ON ^
-    -DGGML_CUDA_FA_ALL_QUANTS=ON ^
-    -DCMAKE_CUDA_ARCHITECTURES=native ^
-    -DLLAMA_CURL=ON ^
-    -DCMAKE_TOOLCHAIN_FILE="C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\vcpkg\scripts\buildsystems\vcpkg.cmake" ^
-    -DVCPKG_TARGET_TRIPLET=x64-windows ^
-    -DCMAKE_CXX_FLAGS="/W0"
-
-cmake --build .\build -j %NUMBER_OF_PROCESSORS%
 ```
 - exit to get back to powershell
 ```powershell
-build\bin\llama-cli --list-devices
+New-Item /bin -ErrorAction SilentlyContinue
+Copy-Item "./build/bin/*" -Destination "/bin/"
+
+# dump openvino dlls into bin as well
+Copy-Item "C:\Intel\OpenVino-2026.5.1\runtime\bin\intel64\Release\*" -Destination "C:\bin\" -Force
+Copy-Item "C:\Intel\OpenVino-2026.5.1\runtime\3rdparty\tbb\bin\*.dll" -Destination "C:\bin\" -Force
+Copy-Item "C:\Users\chris\repos\vcpkg\installed\x64-windows\bin\*.dll" -Destination "C:\bin\" -Force
+
 
 # reminder to add this new llama-cli to the PATH
 
