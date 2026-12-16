@@ -91,6 +91,10 @@ git clone https://github.com/ggml-org/llama.cpp.git
 - launch CMD
 ```batch
 
+:: install these common things first
+cd ./repos
+ai\frameworks\llama-cpp\llama-cli-install-common.cmd
+
 :: CUDA specific quirks, ONLY CUDA
 ai\frameworks\llama-cpp\llama-cli-install-cuda.cmd
 
