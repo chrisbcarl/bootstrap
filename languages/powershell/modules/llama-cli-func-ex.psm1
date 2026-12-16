@@ -68,6 +68,8 @@ function Invoke-Prompt {
 
     Write-Host "llama-cli @ $(where.exe llama-cli)"
 
+    $arglist = @()
+
     $Preprompt = @'
 
 ## Output - Tone
@@ -151,6 +153,7 @@ function Invoke-Prompt {
                 $ExpandedPrompt = $Prompt
                 $batch_size = 256
                 $ubatch_size = 256
+                $arglist += @("-lv", "4")
             }
         } elseif ($list_devices -match "CUDA0") {
             Write-Host -ForegroundColor Green "Using GPU CUDA"
@@ -161,7 +164,7 @@ function Invoke-Prompt {
 
 
     $start = Get-Date
-    $arglist = @(
+    $arglist += @(
         # "-sys", "    ",
         "-t", "$([math]::Round([int]::Parse($env:NUMBER_OF_PROCESSORS) * 4 / 5))",
         "--no-display-prompt",
