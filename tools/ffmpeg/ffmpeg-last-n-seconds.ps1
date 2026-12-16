@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param (
     [Parameter()][int]$N=30,
-    [Parameter(Mandatory=$true)][String[]]$InputFilepaths
+    [Parameter(Mandatory=$true)][String[]]$InputFilepaths,
+    [Parameter()][switch]$Overwrite
 )
 
 $InputFilepaths | ForEach-Object {
@@ -16,5 +17,6 @@ $InputFilepaths | ForEach-Object {
 
     ffmpeg -i $InputFilepath -ss $Start -t $N $Output
 
+    if ($Overwrite) {Move-Item $Output -Destination $InputFilepath -Force; $Output = $InputFilepath}
     Write-Host -ForegroundColor Green "Output at '$Output'"
 }

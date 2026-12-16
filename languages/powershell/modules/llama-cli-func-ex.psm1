@@ -118,21 +118,26 @@ function Invoke-Prompt {
         if ($Cpu) {
             $env:GGML_OPENVINO_DEVICE = "CPU"
         } else {
-            Write-Host -ForegroundColor Cyan "using NPU"
+            Write-Host -ForegroundColor Green "Using NPU"
             # https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-openvino/dev_doc/COOKBOOK.md#compiled-model-cache
             # https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-openvino/dev_doc/COOKBOOK.md#npu-gemma-4-e2b-example
             $env:GGML_OPENVINO_DEVICE = "NPU"
             $ov_cache = "$env:HOMEPATH/ov_cache"
-            New-Item $ov_cache -ItemType Directory -ErrorAction SilentlyContinue
+            $null = New-Item $ov_cache -ItemType Directory -ErrorAction SilentlyContinue
             $env:GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR = $ov_cache
             $env:GGML_OPENVINO_COMPILED_MODEL_CACHE_ONLY = 1
 
             # NPUs are quite small
-            $n_predict = 1024  # -n, number of tokens to predict (default: -1, -1 = infinity)
-            $ctx_size = 0
-            $batch_size = 2048
-            $ubatch_size = 512
+            # $n_predict = 1024  # -n, number of tokens to predict (default: -1, -1 = infinity)
+            # $ctx_size = 1024
+            $ExpandedPrompt = $Prompt
+            $batch_size = 256
+            $ubatch_size = 256
         }
+    } elseif ($list_devices -match "CUDA0") {
+        Write-Host -ForegroundColor Green "Using GPU CUDA"
+    } else {
+        Write-Host -ForegroundColor Green "Using GPU CPU"
     }
 
 
