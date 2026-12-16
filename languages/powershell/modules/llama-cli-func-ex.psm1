@@ -1,7 +1,8 @@
 $env:ModelDir = [IO.Path]::GetFullPath("$($env:USERPROFILE)/downloads/models")
 
 $env:ModelTn = "$($env:ModelDir)\Llama-3.2-1B-Instruct-UD-Q8_K_XL.gguf"  # 1B, 1.84GB
-$env:ModelSm = "$($env:ModelDir)\Phi-4-mini-reasoning-Q5_K_M.gguf"  # 4B, 2.85G
+# $env:ModelSm = "$($env:ModelDir)\Phi-4-mini-reasoning-Q5_K_M.gguf"  # 4B, 2.85G
+$env:ModelSm = "$($env:ModelDir)\Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf"  # 5B, 4.09G
 $env:ModelMd = "$($env:ModelDir)\gemma-4-E4B-it-UD-Q4_K_XL.gguf"  # 8B, 5.13G
 $env:ModelLg = "$($env:ModelDir)\Ministral-3-14B-Reasoning-2512-UD-Q4_K_XL.gguf"  # 14B, 8.1GB
 $env:ModelHg = "$($env:ModelDir)\Qwen3.6-35B-A3B-UD-Q5_K_XL.gguf"  # 35B, 26.6GB
@@ -9,7 +10,8 @@ $env:ModelHg = "$($env:ModelDir)\Qwen3.6-35B-A3B-UD-Q5_K_XL.gguf"  # 35B, 26.6GB
 function Get-LLMs {
     $Urls = @(
         'https://huggingface.co/unsloth/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-UD-Q8_K_XL.gguf?download=true',
-        'https://huggingface.co/unsloth/Phi-4-mini-reasoning-GGUF/resolve/main/Phi-4-mini-reasoning-Q5_K_M.gguf?download=true',
+        # 'https://huggingface.co/unsloth/Phi-4-mini-reasoning-GGUF/resolve/main/Phi-4-mini-reasoning-Q5_K_M.gguf?download=true',
+        'https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB/resolve/main/Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf?download=true',
         'https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-UD-Q4_K_XL.gguf?download=true',
         'https://huggingface.co/unsloth/Ministral-3-14B-Reasoning-2512-GGUF/resolve/main/Ministral-3-14B-Reasoning-2512-UD-Q4_K_XL.gguf?download=true',
         'https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/resolve/main/Qwen3.6-35B-A3B-UD-Q5_K_XL.gguf?download=true'
