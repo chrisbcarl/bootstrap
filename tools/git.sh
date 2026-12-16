@@ -29,3 +29,9 @@ git remote remove project-b
 pip install git-filter-repo
 # https://stackoverflow.com/a/64563565
 git filter-repo --invert-paths --path FORWARD_SLASH_PATH --force
+
+# archive
+git archive -o "$((Get-Item $(pwd)).Name).zip" <ref>  # <ref> could be a commit, hash, tag, branch, etc: HEAD, main, v1 all good options
+git archive -o "$(basename $PWD).tar.gz" HEAD --format=tar.gz
+
+
