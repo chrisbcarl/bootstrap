@@ -94,6 +94,48 @@ function Invoke-Prompt {
 '@
     $ExpandedPrompt = "$PrePrompt`n$Prompt`n`n"
 
+    # DEFAULTS
+    $n_predict = 1024  # -n, number of tokens to predict (default: -1, -1 = infinity)
+    $ctx_size = 0  # -c, size of the prompt context (default: 0, 0 = loaded from model)
+    $batch_size = 2048  # -b, logical maximum batch size (default: 2048)
+    $ubatch_size = 512  # -ub, physical maximum batch size (default: 512)
+    if ((-Not $Large) -and (-Not $Huge)) {
+        # default (not necessarily defaults of model/llama-cli)
+        $n_predict = 1024
+        $ctx_size = 1024
+    } elseif ($huge) {
+        $n_predict = 32768
+        $ctx_size = 32768
+    } else {
+        $n_predict = 4096
+        $ctx_size = 4096
+    }
+
+    # need to determine best device to run on
+    $list_devices = $(llama-cli --list-devices)
+    # if ($list_devices -like "CUDA0")
+    if ($list_devices -like "OPENVINO0") {
+        if ($Cpu) {
+            $env:GGML_OPENVINO_DEVICE = "CPU"
+        } else {
+            Write-Host -ForegroundColor Cyan "using NPU"
+            # https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-openvino/dev_doc/COOKBOOK.md#compiled-model-cache
+            # https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-openvino/dev_doc/COOKBOOK.md#npu-gemma-4-e2b-example
+            $env:GGML_OPENVINO_DEVICE = "NPU"
+            $ov_cache = "$env:HOMEPATH/ov_cache"
+            New-Item $ov_cache -ItemType Directory -ErrorAction SilentlyContinue
+            $env:GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR = $ov_cache
+            $env:GGML_OPENVINO_COMPILED_MODEL_CACHE_ONLY = 1
+
+            # NPUs are quite small
+            $n_predict = 1024  # -n, number of tokens to predict (default: -1, -1 = infinity)
+            $ctx_size = 0
+            $batch_size = 2048
+            $ubatch_size = 512
+        }
+    }
+
+
     $start = Get-Date
     $arglist = @(
         # "-sys", "    ",
@@ -117,22 +159,7 @@ function Invoke-Prompt {
             "--n-gpu-layers", "0"
         )
     }
-    $n_predict = 1024  # -n, number of tokens to predict (default: -1, -1 = infinity)
-    $ctx_size = 0  # -c, size of the prompt context (default: 0, 0 = loaded from model)
-    $batch_size = 2048  # -b, logical maximum batch size (default: 2048)
-    $ubatch_size = 512  # -ub, physical maximum batch size (default: 512)
 
-    if ((-Not $Large) -and (-Not $Huge)) {
-        # default (not necessarily defaults of model/llama-cli)
-        $n_predict = 1024
-        $ctx_size = 1024
-    } elseif ($huge) {
-        $n_predict = 32768
-        $ctx_size = 32768
-    } else {
-        $n_predict = 4096
-        $ctx_size = 4096
-    }
     $arglist += @(
         "--n-predict", "$n_predict", "--ctx-size", "$ctx_size",
         "--batch-size", "$batch_size", "--ubatch-size", "$ubatch_size"
@@ -163,23 +190,6 @@ function Invoke-Prompt {
         "--model", "`"$Model`"",
         "--prompt", "`"$ExpandedPrompt`""
     )
-
-    # need to determine best device to run on
-    $list_devices = $(llama-cli --list-devices)
-    # if ($list_devices -like "CUDA0")
-    if ($list_devices -like "OPENVINO0") {
-        if ($Cpu) {
-            $env:GGML_OPENVINO_DEVICE = "CPU"
-        } else {
-            # https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-openvino/dev_doc/COOKBOOK.md#compiled-model-cache
-            # https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-openvino/dev_doc/COOKBOOK.md#npu-gemma-4-e2b-example
-            $env:GGML_OPENVINO_DEVICE = "NPU"
-            $ov_cache = "$env:HOMEPATH/ov_cache"
-            New-Item $ov_cache -ItemType Directory -ErrorAction SilentlyContinue
-            $env:GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR = $ov_cache
-            $env:GGML_OPENVINO_COMPILED_MODEL_CACHE_ONLY = 1
-        }
-    }
 
     Write-Host -ForegroundColor Cyan "llama-cli.exe $arglist"
     $proc = Start-Process `
