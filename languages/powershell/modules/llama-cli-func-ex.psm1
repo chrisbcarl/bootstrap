@@ -113,8 +113,8 @@ function Invoke-Prompt {
 
     # need to determine best device to run on
     $list_devices = $(llama-cli --list-devices)
-    # if ($list_devices -like "CUDA0")
-    if ($list_devices -like "OPENVINO0") {
+    # if ($list_devices -match "CUDA0")
+    if ($list_devices -match "OPENVINO0") {
         if ($Cpu) {
             $env:GGML_OPENVINO_DEVICE = "CPU"
         } else {
