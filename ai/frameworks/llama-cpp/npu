@@ -5,3 +5,7 @@ PS C:\Users\chris> llama-cli.exe `
 >>   --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0 `
 >>   -p "hello world" --n-gpu-layers auto `
 >>   -c 512 -b 512 -ub 256 -n 128
+
+llama-cli.exe `
+>>   -m "C:\Users\chris\downloads\models\gemma-4-E4B-it-UD-Q4_K_XL.gguf" -t 26 --no-display-prompt --single-turn --simple-io --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.00 -p "hello world" --n-gpu-layers auto -n 1024 --ctx-size 1024 --chat-template-kwargs {\"enable_thinking\":false} --reasoning off --seed 69
+

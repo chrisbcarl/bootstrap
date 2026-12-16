@@ -96,7 +96,6 @@ function Invoke-Prompt {
 
     $start = Get-Date
     $arglist = @(
-        "-m", "`"$Model`"",
         # "-sys", "    ",
         "-t", "$([math]::Round([int]::Parse($env:NUMBER_OF_PROCESSORS) * 4 / 5))",
         "--no-display-prompt",
@@ -106,8 +105,7 @@ function Invoke-Prompt {
         "--temp",  "0.6",
         "--top-p", "0.95",
         "--top-k", "20",
-        "--min-p", "0.00",
-        "-p", "`"$ExpandedPrompt`""
+        "--min-p", "0.00"
     )
     if (-Not $Cpu) {
         # default
@@ -119,28 +117,36 @@ function Invoke-Prompt {
             "--n-gpu-layers", "0"
         )
     }
+    $n_predict = 1024  # -n, number of tokens to predict (default: -1, -1 = infinity)
+    $ctx_size = 0  # -c, size of the prompt context (default: 0, 0 = loaded from model)
+    $batch_size = 2048  # -b, logical maximum batch size (default: 2048)
+    $ubatch_size = 512  # -ub, physical maximum batch size (default: 512)
+
     if ((-Not $Large) -and (-Not $Huge)) {
         # default (not necessarily defaults of model/llama-cli)
-        $arglist += @(
-            "-n", "1024",
-            "--ctx-size", "1024"
-        )
+        $n_predict = 1024
+        $ctx_size = 1024
     } elseif ($huge) {
-        $arglist += @(
-            "-n", "32768",
-            "--ctx-size", "32768"
-        )
+        $n_predict = 32768
+        $ctx_size = 32768
     } else {
-        $arglist += @(
-            "-n", "4096",
-            "--ctx-size", "4096"
-        )
+        $n_predict = 4096
+        $ctx_size = 4096
     }
+    $arglist += @(
+        "--n-predict", "$n_predict", "--ctx-size", "$ctx_size",
+        "--batch-size", "$batch_size", "--ubatch-size", "$ubatch_size"
+    )
     if (-Not $Thinking) {
         # default
         $arglist += @(
             "--chat-template-kwargs", "{\`"enable_thinking\`":false}",  # '{\"enable_thinking\": false}'
             "--reasoning", "off"
+        )
+    } else {
+        $arglist += @(
+            "--chat-template-kwargs", "{\`"enable_thinking\`":true}",  # '{\"enable_thinking\": true}'
+            "--reasoning", "on"
         )
     }
     if ($Verbose) {
@@ -152,6 +158,27 @@ function Invoke-Prompt {
         $arglist += @(
             "--seed", "69"
         )
+    }
+    $arglist += @(
+        "--model", "`"$Model`"",
+        "--prompt", "`"$ExpandedPrompt`""
+    )
+
+    # need to determine best device to run on
+    $list_devices = $(llama-cli --list-devices)
+    # if ($list_devices -like "CUDA0")
+    if ($list_devices -like "OPENVINO0") {
+        if ($Cpu) {
+            $env:GGML_OPENVINO_DEVICE = "CPU"
+        } else {
+            # https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-openvino/dev_doc/COOKBOOK.md#compiled-model-cache
+            # https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-openvino/dev_doc/COOKBOOK.md#npu-gemma-4-e2b-example
+            $env:GGML_OPENVINO_DEVICE = "NPU"
+            $ov_cache = "$env:HOMEPATH/ov_cache"
+            New-Item $ov_cache -ItemType Directory -ErrorAction SilentlyContinue
+            $env:GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR = $ov_cache
+            $env:GGML_OPENVINO_COMPILED_MODEL_CACHE_ONLY = 1
+        }
     }
 
     Write-Host -ForegroundColor Cyan "llama-cli.exe $arglist"
