@@ -10,3 +10,6 @@ Write-Host $multiline
 
 $search = "Hello world" -like "*hello*"
 Write-Host $search
+
+# format a number as hex
+'0x{0:X8}' -f -1073741819
