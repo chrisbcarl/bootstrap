@@ -6,9 +6,13 @@ $hash_table = @{
     c=@{
         nested=$true;
     };
+    69="a";
 }
 
-Write-Host $hash_table.Contains("a")
+Write-Host $hash_table.Contains("a")  # works on strings
+Write-Host ($hash_table.Keys -contains "a")
+Write-Host $hash_table.ContainsKey(69)  # doesnt work sometimes
+Write-Host ($hash_table.Keys -contains 69)  # works on anything
 Write-Host $hash_table["a"]
 
 Write-Host ($null -eq $hash_table["b"])

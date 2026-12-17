@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param (
-    [Parameter()][int]$N=30,
     [Parameter(Mandatory=$true)][String[]]$InputFilepaths,
+    [Parameter()][int]$N=30,
     [Parameter()][switch]$Overwrite
 )
 
